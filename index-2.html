@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리반 몰입 스터디 2-2</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+font-family: 'Noto Sans KR', 'Poppins', sans-serif;
+transition: background-color 0.5s ease, color 0.3s ease;
+overflow-x: hidden;
+}
+
+/* 우리반 몰입 스터디 2-2 테마 그라데이션 */
+.theme-sky-light {
+background: linear-gradient(180deg, #bae6fd 0%, #38bdf8 40%, #0284c7 100%);
+color: #0f172a;
+}
+
+.theme-sky-dark {
+background: linear-gradient(180deg, #0f172a 0%, #1e293b 45%, #0f172a 100%);
+color: #f8fafc;
+}
+
+/* 글래스모피즘 효과 */
+.glass-card {
+background: rgba(255, 255, 255, 0.15);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+border: 1px solid rgba(255, 255, 255, 0.25);
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+}
+
+.dark .glass-card {
+background: rgba(15, 23, 42, 0.45);
+border: 1px solid rgba(255, 255, 255, 0.08);
+box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* 구름 배경 데코레이션 */
+.cloud {
+position: absolute;
+background: rgba(255, 255, 255, 0.7);
+border-radius: 100px;
+filter: blur(2px);
+animation: moveCloud linear infinite;
+pointer-events: none;
+z-index: 1;
+}
+.cloud::before, .cloud::after {
+content: '';
+position: absolute;
+background: rgba(255, 255, 255, 0.7);
+border-radius: 50%;
+}
+.cloud::before {
+width: 50px;
+height: 50px;
+top: -20px;
+left: 15px;
+}
+.cloud::after {
+width: 70px;
+height: 70px;
+top: -35px;
+right: 15px;
+}
+@keyframes moveCloud {
+0% { transform: translateX(-150px); }
+100% { transform: translateX(calc(100vw + 150px)); }
+}
+
+/* 탭 콘텐츠 화면 전환 */
+.tab-content {
+display: none;
+}
+.tab-content.active {
+display: block;
+animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+/* 터치 반응 버튼 */
+.btn-active-scale:active {
+transform: scale(0.95);
+}
+
+/* 알림 팝업 애니메이션 */
+.pop-animation {
+animation: popupScale 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popupScale {
+from { transform: scale(0.8); opacity: 0; }
+to { transform: scale(1); opacity: 1; }
+}
+
+/* 플로팅 파티클 효과 */
+.particle {
+position: absolute;
+pointer-events: none;
+background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+border-radius: 50%;
+animation: floatUp 3s ease-out forwards;
+}
+
+@keyframes floatUp {
+0% { transform: translateY(0) scale(0.5); opacity: 1; }
+100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+}
+</style>
+</head>
+<body class="theme-sky-light min-h-screen relative pb-24 md:pb-8 flex flex-col items-center">
+
+<div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+<div class="cloud w-32 h-10 top-12" style="animation-duration: 45s; animation-delay: -5s;"></div>
+<div class="cloud w-40 h-12 top-28" style="animation-duration: 60s; animation-delay: -25s;"></div>
+<div class="cloud w-28 h-8 top-44" style="animation-duration: 35s; animation-delay: -10s;"></div>
+</div>
+
+<audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2019/2019-84.wav" preload="auto"></audio>
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+<div id="loginGateScreen" class="fixed inset-0 z-50 bg-gradient-to-b from-sky-300 via-sky-400 to-sky-600 flex items-center justify-center p-4">
+<div class="glass-card rounded-3xl max-w-md w-full p-8 text-center shadow-2xl relative overflow-hidden pop-animation">
+<div class="text-4xl text-white mb-3"><i class="fa-solid fa-graduation-cap"></i></div>
+<h2 class="text-2xl font-black text-slate-800 dark:text-white mb-2">우리반 몰입 스터디 2-2</h2>
+<p class="text-sm text-slate-700 dark:text-slate-200 mb-6 font-medium">부여받은 학번 비밀번호를 입력해 주세요.</p>
+
+<div class="space-y-4">
+<input type="password" id="loginPasswordInput" maxlength="5" class="w-full text-center p-4 rounded-2xl bg-white/60 dark:bg-slate-800/80 border border-white/40 text-2xl font-black text-slate-800 dark:text-white placeholder-slate-400 outline-none focus:ring-4 focus:ring-sky-200 focus:bg-white" placeholder="•••••">
+<button onclick="attemptLogin()" class="btn-active-scale w-full bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-lg py-4 rounded-2xl shadow-lg transition-all">입장하기</button>
+</div>
+
+<div class="mt-6 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+<p>학생용 비밀번호: <span class="font-bold">20201</span> ~ <span class="font-bold">20235</span></p>
+</div>
+</div>
+</div>
+
+<main id="mainApp" class="w-full max-w-4xl px-4 py-6 z-10 flex-grow flex flex-col hidden">
+
+<header class="glass-card rounded-3xl p-6 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 transition-all duration-300">
+<div class="flex items-center gap-4">
+<div class="bg-sky-100 dark:bg-slate-800 p-3 rounded-2xl shadow-inner">
+<span class="text-3xl text-sky-600"><i class="fa-solid fa-clock"></i></span>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h1 class="text-xl font-bold tracking-tight text-slate-800 dark:text-sky-100" id="userGreeting">안녕하세요!</h1>
+<span id="roleBadge" class="bg-teal-500 text-white text-xs px-2.5 py-0.5 rounded-full font-semibold">학생</span>
+</div>
+<p class="text-xs text-slate-600 dark:text-slate-300 mt-1" id="headerDate">오늘 날짜 로딩 중...</p>
+<p class="text-sm font-semibold text-sky-800 dark:text-sky-300 mt-0.5" id="headerClock">시간 로딩 중...</p>
+</div>
+</div>
+
+<div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
+<div id="headerPointsContainer" class="bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 px-4 py-2 rounded-full font-bold flex items-center gap-2 border border-amber-300/30">
+<i class="fa-solid fa-coins text-amber-500"></i>
+<span>포인트:</span>
+<span id="headerPoints">0</span> <span class="text-xs">P</span>
+</div>
+<button onclick="handleLogout()" class="btn-active-scale bg-rose-500 hover:bg-rose-600 text-white px-4 py-2 rounded-full font-semibold text-sm shadow transition-all flex items-center gap-2">
+<i class="fa-solid fa-right-from-bracket"></i>
+<span>로그아웃</span>
+</button>
+</div>
+</header>
+
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 flex-grow">
+
+<nav id="appNavigation" class="md:col-span-1 flex md:flex-col gap-2 overflow-x-auto md:overflow-x-visible p-1 md:p-0 glass-card md:bg-transparent md:border-0 rounded-2xl md:rounded-none fixed bottom-4 left-4 right-4 md:relative md:bottom-auto md:left-auto md:right-auto z-40 shadow-xl md:shadow-none justify-around md:justify-start">
+<button onclick="switchTab('home')" id="nav-home" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-sky-900 dark:text-sky-100 bg-white/40 dark:bg-slate-800/60 shadow-sm border border-white/20">
+<i class="fa-solid fa-stopwatch text-lg"></i>
+<span class="text-xs md:text-sm">순공 스톱워치</span>
+</button>
+<button onclick="switchTab('stats')" id="nav-stats" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/20">
+<i class="fa-solid fa-chart-simple text-lg"></i>
+<span class="text-xs md:text-sm">통계</span>
+</button>
+<button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/20">
+<i class="fa-solid fa-calendar-days text-lg"></i>
+<span class="text-xs md:text-sm">기록 달력</span>
+</button>
+<button onclick="switchTab('ranking')" id="nav-ranking" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/20">
+<i class="fa-solid fa-trophy text-lg"></i>
+<span class="text-xs md:text-sm">랭킹판</span>
+</button>
+<button onclick="switchTab('shop')" id="nav-shop" class="nav-btn w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/20">
+<i class="fa-solid fa-store text-lg"></i>
+<span class="text-xs md:text-sm">상점</span>
+</button>
+<button onclick="switchTab('admin')" id="nav-admin" class="nav-btn hidden w-full flex flex-col md:flex-row items-center justify-center gap-2 p-3 md:px-4 md:py-3 rounded-xl font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/20">
+<i class="fa-solid fa-users-gear text-lg"></i>
+<span class="text-xs md:text-sm">학생 관리</span>
+</button>
+</nav>
+
+<section class="md:col-span-3 flex flex-col gap-6 mb-24 md:mb-0">
+
+<div id="tab-home" class="tab-content active space-y-6">
+<div class="glass-card rounded-3xl p-6 flex flex-col items-center relative overflow-hidden">
+<div class="mt-2">
+<span id="timerStatusBadge" class="bg-slate-500/20 text-slate-700 dark:text-slate-300 px-4 py-1.5 rounded-full text-sm font-bold border border-slate-400/20">
+대기 중
+</span>
+</div>
+
+<div class="relative w-64 h-64 md:w-72 md:h-72 my-6 flex items-center justify-center">
+<svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+<circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="4" fill="transparent" class="text-white/20" />
+<circle id="timerProgress" cx="50" cy="50" r="44" stroke="currentColor" stroke-width="5" fill="transparent" stroke-dasharray="276.4" stroke-dashoffset="276.4" stroke-linecap="round" class="text-sky-300 timer-circle" />
+</svg>
+<div class="absolute text-center flex flex-col justify-center items-center">
+<span class="text-xs font-semibold tracking-widest text-sky-950/60 dark:text-sky-200/60 uppercase">오늘 공부 시간</span>
+<h2 id="currentStudyTime" class="text-4xl md:text-5xl font-black tracking-tight text-slate-800 dark:text-sky-100 drop-shadow-md my-1">00:00:00</h2>
+<span class="text-[11px] font-bold text-slate-600 dark:text-sky-200">10분당 2P 자동 적립</span>
+</div>
+</div>
+
+<div class="w-full max-w-sm grid grid-cols-2 gap-4 mt-2 mb-4">
+<button onclick="startTimer()" id="btnStart" class="btn-active-scale bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all">
+<i class="fa-solid fa-play text-lg"></i>
+<span class="text-sm">공부 시작</span>
+</button>
+<button onclick="pauseTimer()" id="btnPause" class="btn-active-scale bg-amber-500 hover:bg-amber-600 text-white font-extrabold py-4 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md transition-all">
+<i class="fa-solid fa-pause text-lg"></i>
+<span class="text-sm">일시 정지</span>
+</button>
+</div>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">오늘 순공시간</span>
+<span id="studyToday" class="text-xl font-bold text-sky-900 dark:text-sky-300 mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">어제 순공시간</span>
+<span id="studyYesterday" class="text-xl font-bold text-slate-700 dark:text-slate-400 mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">이번 주 순공</span>
+<span id="studyWeek" class="text-xl font-bold text-sky-900 dark:text-sky-300 mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">이번 달 순공</span>
+<span id="studyMonth" class="text-xl font-bold text-sky-900 dark:text-sky-300 mt-2">0분</span>
+</div>
+<div class="glass-card rounded-2xl p-4 flex flex-col justify-between col-span-2">
+<span class="text-xs font-semibold text-slate-600 dark:text-slate-300">누적 순공 시간</span>
+<span id="studyTotal" class="text-xl font-black text-amber-600 dark:text-amber-400 mt-2">0분</span>
+</div>
+</div>
+</div>
+
+<div id="tab-stats" class="tab-content space-y-6">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div class="glass-card rounded-2xl p-4 text-center">
+<h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400">가장 많이 공부한 날</h4>
+<p id="statMaxDay" class="text-lg font-bold text-rose-500 mt-1">-</p>
+</div>
+<div class="glass-card rounded-2xl p-4 text-center">
+<h4 class="text-xs font-semibold text-slate-600 dark:text-slate-400">최근 7일 일평균 공부시간</h4>
+<p id="statAvgTime" class="text-lg font-bold text-sky-600 dark:text-sky-400 mt-1">0분</p>
+</div>
+</div>
+
+<div class="glass-card rounded-3xl p-6">
+<div class="flex justify-between items-center mb-4">
+<h3 class="font-bold text-slate-800 dark:text-white flex items-center gap-2">
+<i class="fa-solid fa-chart-column text-sky-600"></i> 주간 순공 트렌드
+</h3>
+<span class="text-xs text-slate-600 dark:text-slate-400">최근 7일간의 기록</span>
+</div>
+<div class="relative h-64 w-full">
+<canvas id="barChart" class="w-full h-full"></canvas>
+</div>
+</div>
+</div>
+
+<div id="tab-calendar" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex justify-between items-center mb-6">
+<button onclick="changeMonth(-1)" class="btn-active-scale p-2 rounded-xl bg-white/20 hover:bg-white/40 text-slate-800 dark:text-white transition-all">
+<i class="fa-solid fa-chevron-left"></i>
+</button>
+<h3 id="calendarMonthTitle" class="font-extrabold text-xl text-slate-800 dark:text-white">2026년 7월</h3>
+<button onclick="changeMonth(1)" class="btn-active-scale p-2 rounded-xl bg-white/20 hover:bg-white/40 text-slate-800 dark:text-white transition-all">
+<i class="fa-solid fa-chevron-right"></i>
+</button>
+</div>
+
+<div class="flex gap-4 justify-end text-xs mb-4">
+<span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-400 rounded-full"></span> 공부 완료 일</span>
+<span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-200 dark:bg-slate-700 rounded-full"></span> 기록 없음</span>
+</div>
+
+<div class="grid grid-cols-7 text-center font-bold text-xs text-slate-700 dark:text-slate-300 mb-2 border-b border-white/20 pb-2">
+<div class="text-rose-500">일</div>
+<div>월</div>
+<div>화</div>
+<div>수</div>
+<div>목</div>
+<div>금</div>
+<div class="text-sky-500">토</div>
+</div>
+
+<div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+</div>
+</div>
+
+<div id="tab-ranking" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-slate-800 dark:text-white flex items-center gap-2">
+<i class="fa-solid fa-trophy text-amber-500"></i> 순공 포인트 랭킹판
+</h3>
+<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">획득한 순공 포인트를 기준으로 정렬됩니다. 초록색 불빛은 현재 타이머 구동 중인 학생입니다.</p>
+</div>
+<div class="flex bg-white/20 dark:bg-slate-900/40 p-1 rounded-xl border border-white/10 self-stretch md:self-auto shrink-0">
+<button onclick="changeRankingPeriod('today')" id="rank-btn-today" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-sky-600 text-white shadow">오늘</button>
+<button onclick="changeRankingPeriod('week')" id="rank-btn-week" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/10">이번 주</button>
+<button onclick="changeRankingPeriod('month')" id="rank-btn-month" class="px-4 py-2 rounded-lg text-xs font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/10">이번 달</button>
+</div>
+</div>
+
+<div class="overflow-x-auto rounded-2xl bg-white/20 dark:bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-800 dark:text-slate-200">
+<thead class="bg-white/30 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+<tr>
+<th class="p-4 w-20 text-center">순위</th>
+<th class="p-4 w-48">학번 이름</th>
+<th class="p-4 w-32 text-center">상태</th>
+<th class="p-4 text-right pr-8">정렬 포인트</th>
+</tr>
+</thead>
+<tbody id="rankingTableBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="tab-shop" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-slate-800 dark:text-white flex items-center gap-2">
+<i class="fa-solid fa-store text-sky-600"></i> 순공 포인트 상점
+</h3>
+<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">출석 시 +10P, 공부 10분 연속 진행 시 +2P가 즉시 지급됩니다.</p>
+</div>
+<div class="bg-amber-100 dark:bg-amber-950/40 border border-amber-300/40 rounded-2xl px-6 py-3 self-stretch md:self-auto flex justify-between items-center">
+<span class="text-sm font-semibold text-amber-800 dark:text-amber-300">보유 포인트:</span>
+<span class="text-2xl font-black text-amber-600 dark:text-amber-400 ml-4" id="shopPoints">0 P</span>
+</div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="shopItemGrid"></div>
+</div>
+
+<div class="glass-card rounded-3xl p-6">
+<h4 class="font-bold text-slate-800 dark:text-white mb-4 flex items-center gap-2">
+<i class="fa-solid fa-receipt text-sky-600"></i> 나의 상점 구매 내역
+</h4>
+<div class="overflow-y-auto max-h-48" id="purchaseHistory">
+<p class="text-sm text-slate-600 dark:text-slate-400 text-center py-6">구매 내역이 없습니다.</p>
+</div>
+</div>
+</div>
+
+<div id="tab-admin" class="tab-content space-y-6">
+<div class="glass-card rounded-3xl p-6">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 border-b border-white/20 pb-4">
+<div>
+<h3 class="font-bold text-xl text-slate-800 dark:text-white flex items-center gap-2">
+<i class="fa-solid fa-users-gear text-sky-600"></i> 2학년 2반 학생 관리 현황 대시보드
+</h3>
+<p class="text-xs text-slate-600 dark:text-slate-300 mt-1">학생들의 실시간 오늘 출석 여부, 순공 기록 시간, 구매 물품 내역을 모니터링합니다.</p>
+</div>
+</div>
+
+<div class="flex flex-wrap gap-2 mb-6 border-b border-white/10 pb-3">
+<button onclick="switchAdminCategory('status')" id="admin-cat-status" class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-sky-600 text-white shadow">
+<i class="fa-solid fa-users mr-1"></i> 학생 현황
+</button>
+<button onclick="switchAdminCategory('security')" id="admin-cat-security" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-key mr-1"></i> 보안 코드 관리
+</button>
+<button onclick="switchAdminCategory('purchases')" id="admin-cat-purchases" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-receipt mr-1"></i> 구매 물품 내역
+</button>
+<button onclick="switchAdminCategory('products')" id="admin-cat-products" class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-700 dark:text-slate-300 hover:bg-white/10">
+<i class="fa-solid fa-gift mr-1"></i> 상품 관리
+</button>
+</div>
+
+<div class="mb-4" id="adminSearchContainer">
+<input type="text" id="adminSearchInput" oninput="filterAdminStudents()" class="w-full p-3 rounded-xl bg-white/40 dark:bg-slate-800/60 border border-white/20 dark:border-slate-700 text-slate-800 dark:text-white font-bold outline-none focus:ring-2 focus:ring-sky-400" placeholder="학번 또는 이름 검색...">
+</div>
+
+<div id="admin-panel-status" class="admin-panel">
+<div class="overflow-x-auto rounded-2xl bg-white/20 dark:bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-800 dark:text-slate-200 min-w-[700px]">
+<thead class="bg-white/30 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+<tr>
+<th class="p-4 w-40">학번 이름</th>
+<th class="p-4 w-28">오늘 출석</th>
+<th class="p-4 w-32">오늘 순공</th>
+<th class="p-4 w-32">누적 순공</th>
+<th class="p-4 w-28">보유 포인트</th>
+</tr>
+</thead>
+<tbody id="adminStudentTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="admin-panel-security" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-white/20 dark:bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-800 dark:text-slate-200 min-w-[400px]">
+<thead class="bg-white/30 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+<tr>
+<th class="p-4 w-48">학번 이름</th>
+<th class="p-4">개인 보안 코드 (4자리)</th>
+</tr>
+</thead>
+<tbody id="adminSecurityTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="admin-panel-purchases" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-white/20 dark:bg-slate-900/40 border border-white/10">
+<table class="w-full text-left text-sm text-slate-800 dark:text-slate-200 min-w-[700px]">
+<thead class="bg-white/30 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+<tr>
+<th class="p-4 w-48">학번 이름</th>
+<th class="p-4 w-48">구매 상품명</th>
+<th class="p-4 w-36 text-center">소모 포인트</th>
+<th class="p-4">교환 일시</th>
+<th class="p-4 w-24 text-center">수령 확인</th>
+</tr>
+</thead>
+<tbody id="adminPurchasesTableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="admin-panel-products" class="admin-panel hidden">
+<div class="overflow-x-auto rounded-2xl bg-white/20 dark:bg-slate-900/40 border border-white/10 p-4">
+<table class="w-full text-left text-sm text-slate-800 dark:text-slate-200 min-w-[600px]">
+<thead class="bg-white/30 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-700 dark:text-slate-300">
+<tr>
+<th class="p-4 w-16 text-center">아이콘</th>
+<th class="p-4 w-48">상품명</th>
+<th class="p-4 w-28">가격 (P)</th>
+<th class="p-4">세부설명</th>
+<th class="p-4 w-24 text-center">동작</th>
+</tr>
+</thead>
+<tbody id="adminProductsTableBody"></tbody>
+</table>
+</div>
+</div>
+
+</div>
+</div>
+
+</section>
+</div>
+</main>
+
+<div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span id="modalIcon" class="text-5xl block mb-3 text-sky-600"><i class="fa-solid fa-circle-info"></i></span>
+<h3 id="modalTitle" class="text-xl font-bold text-slate-800 dark:text-white mb-2">알림</h3>
+<p id="modalMsg" class="text-sm text-slate-600 dark:text-slate-300 mb-6">내용</p>
+<div class="flex gap-2 justify-center" id="modalButtons"></div>
+</div>
+</div>
+
+<div id="securityConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+<div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center pop-animation shadow-2xl">
+<span class="text-5xl block mb-3 text-sky-600"><i class="fa-solid fa-key"></i></span>
+<h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">보안 코드 인증</h3>
+<p class="text-sm text-slate-600 dark:text-slate-300 mb-4">상품 구매를 승인하기 위해 부여받은 개인 보안 코드 4자리를 입력해 주세요.</p>
+<input type="password" id="securityCodeInput" maxlength="4" class="w-full text-center p-3 rounded-xl bg-white/40 dark:bg-slate-800/60 border border-slate-300 dark:border-slate-700 text-2xl font-black tracking-widest text-slate-800 dark:text-white outline-none focus:ring-4 focus:ring-sky-200 mb-6" placeholder="••••">
+<div class="flex gap-2 justify-center">
+<button onclick="closeSecurityModal()" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold text-sm py-2.5 px-6 rounded-xl transition-all">취소</button>
+<button onclick="confirmPurchaseWithCode()" class="bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm py-2.5 px-6 rounded-xl shadow-md transition-all">확인</button>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const STUDENT_COUNT = 35;
+const ADMIN_PW = "12345";
+
+// 지정 학번 목록 데이터베이스 생성
+let validAccounts = [];
+for (let i = 1; i <= STUDENT_COUNT; i++)
